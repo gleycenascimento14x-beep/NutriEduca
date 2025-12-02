@@ -1,0 +1,1355 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NutriEduca - Sistema de Alimentação Escolar</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        'bright-yellow': '#FCD34D',
+                        'bright-yellow-dark': '#F59E0B',
+                        'warm-brown': '#8B4513',
+                        'cream': '#F3F3EE',
+                        'forest-green': '#228B22',
+                        'header-new': '#F8BF5D'
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+
+<body class="bg-cream min-h-screen font-sans">
+
+    <!-- Header escondido -->
+    <header class="hidden bg-header-new shadow-lg">
+        <div class="container mx-auto px-4 py-4">
+            <div class="flex justify-between items-center">
+                <img src="logo.jpg" alt="Logo" class="h-12 w-auto">
+                <div id="userInfo" class="hidden text-warm-brown">
+                    <span id="userName" class="mr-4 font-semibold"></span>
+                    <span id="userType" class="mr-4 text-sm bg-warm-brown text-white px-2 py-1 rounded"></span>
+                    <button onclick="logout()" class="bg-warm-brown text-white px-4 py-2 rounded hover:bg-opacity-80 transition duration-300">Sair</button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- LOGO CENTRALIZADA -->
+    <div class="container mx-auto px-4 pt-2 pb-0 flex justify-center items-start lg:items-center min-h-[18vh] lg:min-h-[22vh]">
+        <img src="logo.jpg" alt="Logo"
+             class="mx-auto h-40 sm:h-48 md:h-56 lg:h-64 xl:h-72 w-auto">
+    </div>
+
+    <!-- CONTAINER PRINCIPAL LOGIN + CREDENCIAIS -->
+    <div id="loginScreen" class="container mx-auto px-4 py-6">
+        <div class="flex flex-col lg:flex-row items-start lg:items-center gap-6">
+
+            <!-- Login Box -->
+            <div class="bg-white rounded-3xl shadow-lg p-8 w-full lg:w-1/2">
+                <h2 class="text-2xl font-bold text-center text-warm-brown mb-6">Acesso</h2>
+
+                <form id="loginForm" class="space-y-4">
+                    <div>
+                        <label class="block text-warm-brown font-semibold mb-2">Login</label>
+                        <input type="text" id="loginUser"
+                            class="w-full p-4 border border-gray-200 rounded-full focus:outline-none focus:ring-2 focus:ring-header-new"
+                            placeholder="Digite seu login" required>
+                    </div>
+
+                    <div>
+                        <label class="block text-warm-brown font-semibold mb-2">Senha</label>
+                        <input type="password" id="loginPassword"
+                            class="w-full p-4 border border-gray-200 rounded-full focus:outline-none focus:ring-2 focus:ring-header-new"
+                            placeholder="Digite sua senha" required>
+                    </div>
+
+                    <button type="submit"
+                        class="w-full bg-header-new text-warm-brown font-bold py-3 rounded-full hover:bg-opacity-95 transition duration-300">
+                        Entrar
+                    </button>
+                </form>
+            </div>
+
+            <!-- Credenciais -->
+<div class="bg-gray-300/30 border border-gray-300/40 rounded-xl p-4 lg:w-1/2 w-full backdrop-blur-sm">
+    <h3 class="font-bold text-warm-brown mb-2">Dicas de Senha:</h3>
+    <div class="text-sm text-warm-brown/90 space-y-1">
+        <p><strong>Admin:</strong> admin / admin</p>
+        <p><strong>Cozinha:</strong> cozinha / cozinha123</p>
+        <p><strong>Aluno:</strong> aluno / aluno123</p>
+        <p><strong>Professor:</strong> prof01 / prof123</p>
+        <p><strong>Pais:</strong> pais01 / pais123</p>
+    </div>
+</div>
+        </div>
+    </div>
+
+    <!-- Main Dashboard -->
+    <div id="dashboard" class="hidden container mx-auto px-4 py-8">
+        <!-- Statistics Cards -->
+        <div id="statsCards" class="grid grid-cols-1 md:grid-cols-4 gap-4 mb-8">
+            <div class="bg-white p-4 rounded-lg shadow-lg border-l-4 border-forest-green">
+                <div class="flex items-center">
+                    <div class="text-2xl mr-3">✅</div>
+                    <div>
+                        <p class="text-sm text-gray-600">Confirmações Hoje</p>
+                        <p class="text-2xl font-bold text-forest-green" id="confirmationsToday">247</p>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="bg-white p-4 rounded-lg shadow-lg border-l-4 border-bright-yellow">
+                <div class="flex items-center">
+                    <div class="text-2xl mr-3">👥</div>
+                    <div>
+                        <p class="text-sm text-gray-600">Total de Usuários</p>
+                        <p class="text-2xl font-bold text-bright-yellow-dark" id="totalUsers">1.234</p>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="bg-white p-4 rounded-lg shadow-lg border-l-4 border-warm-brown">
+                <div class="flex items-center">
+                    <div class="text-2xl mr-3">📋</div>
+                    <div>
+                        <p class="text-sm text-gray-600">Cardápios Ativos</p>
+                        <p class="text-2xl font-bold text-warm-brown" id="activeMenus">5</p>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="bg-white p-4 rounded-lg shadow-lg border-l-4 border-red-500">
+                <div class="flex items-center">
+                    <div class="text-2xl mr-3">⚠️</div>
+                    <div>
+                        <p class="text-sm text-gray-600">Restrições Alimentares</p>
+                        <p class="text-2xl font-bold text-red-500" id="restrictions">23</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Menu Navigation -->
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+            <button onclick="showCardapio()" class="bg-white p-6 rounded-lg shadow-lg hover:shadow-xl transition duration-300 border-l-4 border-bright-yellow transform hover:scale-105">
+                <div class="text-3xl mb-2">📋</div>
+                <h3 class="text-lg font-bold text-warm-brown">Cardápio</h3>
+                <p class="text-gray-600">Visualizar cardápio semanal</p>
+            </button>
+            
+            <button onclick="showConfirmacao()" class="bg-white p-6 rounded-lg shadow-lg hover:shadow-xl transition duration-300 border-l-4 border-forest-green transform hover:scale-105">
+                <div class="text-3xl mb-2">✅</div>
+                <h3 class="text-lg font-bold text-warm-brown">Confirmar Refeições</h3>
+                <p class="text-gray-600">Confirmar presença nas refeições</p>
+            </button>
+            
+            <button id="relatoriosBtn" onclick="showRelatorios()" class="hidden bg-white p-6 rounded-lg shadow-lg hover:shadow-xl transition duration-300 border-l-4 border-blue-500 transform hover:scale-105">
+                <div class="text-3xl mb-2">📊</div>
+                <h3 class="text-lg font-bold text-warm-brown">Relatórios</h3>
+                <p class="text-gray-600">Visualizar estatísticas</p>
+            </button>
+            
+            <button id="adminBtn" onclick="showAdmin()" class="hidden bg-white p-6 rounded-lg shadow-lg hover:shadow-xl transition duration-300 border-l-4 border-warm-brown transform hover:scale-105">
+                <div class="text-3xl mb-2">⚙️</div>
+                <h3 class="text-lg font-bold text-warm-brown">Administração</h3>
+                <p class="text-gray-600">Gerenciar sistema</p>
+            </button>
+        </div>
+
+        <!-- Quick Navigation -->
+        <div id="quickNavigation" class="hidden bg-white rounded-lg shadow-lg p-4 mb-6">
+            <div class="flex flex-wrap gap-3 justify-center">
+                <button id="navCardapio" onclick="showCardapio()" class="hidden bg-bright-yellow text-warm-brown px-4 py-2 rounded-lg hover:bg-bright-yellow-dark transition duration-300 font-semibold">
+                    📋 Cardápio
+                </button>
+                <button id="navConfirmacao" onclick="showConfirmacao()" class="hidden bg-forest-green text-white px-4 py-2 rounded-lg hover:bg-opacity-80 transition duration-300 font-semibold">
+                    ✅ Confirmar Refeições
+                </button>
+                <button id="navRelatorios" onclick="showRelatorios()" class="hidden bg-blue-500 text-white px-4 py-2 rounded-lg hover:bg-opacity-80 transition duration-300 font-semibold">
+                    📊 Relatórios
+                </button>
+                <button id="navAdmin" onclick="showAdmin()" class="hidden bg-warm-brown text-white px-4 py-2 rounded-lg hover:bg-opacity-80 transition duration-300 font-semibold">
+                    ⚙️ Administração
+                </button>
+                <button onclick="showWelcome()" class="bg-gray-500 text-white px-4 py-2 rounded-lg hover:bg-opacity-80 transition duration-300 font-semibold">
+                    🏠 Início
+                </button>
+            </div>
+        </div>
+
+        <!-- Forms Container -->
+        <div id="formsContainer" class="bg-white rounded-lg shadow-lg p-6">
+            <!-- Welcome Message -->
+            <div id="welcomeMessage">
+                <div class="text-center py-12">
+                    <div class="text-6xl mb-4">🍽️</div>
+                    <h2 class="text-3xl font-bold text-warm-brown mb-4">Bem-vindo ao NutriEduca!</h2>
+                    <p class="text-gray-600 text-lg mb-6">Sistema de gestão de alimentação escolar</p>
+                    <div class="bg-bright-yellow bg-opacity-20 rounded-lg p-4 max-w-2xl mx-auto">
+                        <p class="text-warm-brown"><strong>Próximas refeições de hoje:</strong></p>
+                        <p class="text-warm-brown">🌅 Lanche da Manhã: Pão com margarina e achocolatado</p>
+                        <p class="text-warm-brown">🍽️ Almoço: Arroz, feijão, frango grelhado e salada</p>
+                        <p class="text-warm-brown">🥤 Lanche da Tarde: Biscoito e suco de frutas</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Cardápio Form -->
+            <div id="cardapioForm" class="hidden">
+                <h3 class="text-2xl font-bold text-warm-brown mb-6">📋 Cardápio Semanal</h3>
+                
+                <!-- Week Navigation -->
+                <div class="flex justify-between items-center mb-6">
+                    <button class="bg-bright-yellow text-warm-brown px-4 py-2 rounded-lg hover:bg-bright-yellow-dark transition duration-300">← Semana Anterior</button>
+                    <h4 class="text-lg font-semibold text-warm-brown">Semana de 04/11 a 08/11/2024</h4>
+                    <button class="bg-bright-yellow text-warm-brown px-4 py-2 rounded-lg hover:bg-bright-yellow-dark transition duration-300">Próxima Semana →</button>
+                </div>
+                
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-4">
+                    <div class="bg-bright-yellow bg-opacity-20 p-4 rounded-lg border-l-4 border-forest-green">
+                        <h4 class="font-bold text-warm-brown mb-2">Segunda-feira</h4>
+                        <div class="text-sm space-y-2">
+                            <div class="bg-white p-2 rounded">
+                                <p class="font-semibold text-orange-600">🌅 Lanche da Manhã</p>
+                                <p>Pão com margarina e achocolatado</p>
+                            </div>
+                            <div class="bg-white p-2 rounded">
+                                <p class="font-semibold text-blue-600">🍽️ Almoço</p>
+                                <p>Arroz, feijão, frango grelhado e salada</p>
+                            </div>
+                            <div class="bg-white p-2 rounded">
+                                <p class="font-semibold text-purple-600">🥤 Lanche da Tarde</p>
+                                <p>Biscoito e suco de frutas</p>
+                            </div>
+                        </div>
+                        <div class="mt-2 text-xs text-green-600">
+                            <p>✅ 187 confirmações</p>
+                        </div>
+                    </div>
+                    
+                    <div class="bg-bright-yellow bg-opacity-20 p-4 rounded-lg">
+                        <h4 class="font-bold text-warm-brown mb-2">Terça-feira</h4>
+                        <div class="text-sm space-y-2">
+                            <div class="bg-white p-2 rounded">
+                                <p class="font-semibold text-orange-600">🌅 Lanche da Manhã</p>
+                                <p>Mingau de aveia com banana</p>
+                            </div>
+                            <div class="bg-white p-2 rounded">
+                                <p class="font-semibold text-blue-600">🍽️ Almoço</p>
+                                <p>Macarrão com carne moída e cenoura</p>
+                            </div>
+                            <div class="bg-white p-2 rounded">
+                                <p class="font-semibold text-purple-600">🥤 Lanche da Tarde</p>
+                                <p>Pão doce e leite</p>
+                            </div>
+                        </div>
+                        <div class="mt-2 text-xs text-blue-600">
+                            <p>📊 156 confirmações</p>
+                        </div>
+                    </div>
+                    
+                    <div class="bg-bright-yellow bg-opacity-20 p-4 rounded-lg">
+                        <h4 class="font-bold text-warm-brown mb-2">Quarta-feira</h4>
+                        <div class="text-sm space-y-2">
+                            <div class="bg-white p-2 rounded">
+                                <p class="font-semibold text-orange-600">🌅 Lanche da Manhã</p>
+                                <p>Tapioca com queijo</p>
+                            </div>
+                            <div class="bg-white p-2 rounded">
+                                <p class="font-semibold text-blue-600">🍽️ Almoço</p>
+                                <p>Arroz, feijão, peixe e brócolis</p>
+                            </div>
+                            <div class="bg-white p-2 rounded">
+                                <p class="font-semibold text-purple-600">🥤 Lanche da Tarde</p>
+                                <p>Fruta da época e água</p>
+                            </div>
+                        </div>
+                        <div class="mt-2 text-xs text-blue-600">
+                            <p>📊 142 confirmações</p>
+                        </div>
+                    </div>
+                    
+                    <div class="bg-bright-yellow bg-opacity-20 p-4 rounded-lg">
+                        <h4 class="font-bold text-warm-brown mb-2">Quinta-feira</h4>
+                        <div class="text-sm space-y-2">
+                            <div class="bg-white p-2 rounded">
+                                <p class="font-semibold text-orange-600">🌅 Lanche da Manhã</p>
+                                <p>Cuscuz com leite</p>
+                            </div>
+                            <div class="bg-white p-2 rounded">
+                                <p class="font-semibold text-blue-600">🍽️ Almoço</p>
+                                <p>Arroz, feijão, carne de panela e abobrinha</p>
+                            </div>
+                            <div class="bg-white p-2 rounded">
+                                <p class="font-semibold text-purple-600">🥤 Lanche da Tarde</p>
+                                <p>Vitamina de frutas</p>
+                            </div>
+                        </div>
+                        <div class="mt-2 text-xs text-blue-600">
+                            <p>📊 198 confirmações</p>
+                        </div>
+                    </div>
+                    
+                    <div class="bg-bright-yellow bg-opacity-20 p-4 rounded-lg">
+                        <h4 class="font-bold text-warm-brown mb-2">Sexta-feira</h4>
+                        <div class="text-sm space-y-2">
+                            <div class="bg-white p-2 rounded">
+                                <p class="font-semibold text-orange-600">🌅 Lanche da Manhã</p>
+                                <p>Bolo de cenoura e achocolatado</p>
+                            </div>
+                            <div class="bg-white p-2 rounded">
+                                <p class="font-semibold text-blue-600">🍽️ Almoço</p>
+                                <p>Arroz, feijão, frango ensopado e salada</p>
+                            </div>
+                            <div class="bg-white p-2 rounded">
+                                <p class="font-semibold text-purple-600">🥤 Lanche da Tarde</p>
+                                <p>Pipoca e suco natural</p>
+                            </div>
+                        </div>
+                        <div class="mt-2 text-xs text-blue-600">
+                            <p>📊 203 confirmações</p>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Nutritional Info -->
+                <div class="mt-6 bg-green-50 border border-green-200 rounded-lg p-4">
+                    <h5 class="font-bold text-green-800 mb-2">ℹ️ Informações Nutricionais</h5>
+                    <p class="text-sm text-green-700">Todos os cardápios são balanceados por nossa nutricionista e atendem às diretrizes do PNAE (Programa Nacional de Alimentação Escolar).</p>
+                </div>
+            </div>
+
+            <!-- Confirmação Form -->
+            <div id="confirmacaoForm" class="hidden">
+                <h3 class="text-2xl font-bold text-warm-brown mb-6">✅ Confirmação de Refeições</h3>
+                
+                <!-- Current Status -->
+                <div class="bg-blue-50 border border-blue-200 rounded-lg p-4 mb-6">
+                    <h4 class="font-bold text-blue-800 mb-2">📅 Status Atual</h4>
+                    <p class="text-blue-700">Você tem <strong>3 confirmações</strong> pendentes para esta semana.</p>
+                </div>
+                
+                <form class="space-y-6" onsubmit="confirmMeal(event)">
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-warm-brown font-semibold mb-2">Data</label>
+                            <input type="date" value="2024-11-04" class="w-full p-3 border border-bright-yellow rounded-lg focus:outline-none focus:ring-2 focus:ring-bright-yellow" required>
+                        </div>
+                        
+                        <div>
+                            <label class="block text-warm-brown font-semibold mb-2">Refeição</label>
+                            <select class="w-full p-3 border border-bright-yellow rounded-lg focus:outline-none focus:ring-2 focus:ring-bright-yellow">
+                                <option value="lanche_manha">Lanche da Manhã</option>
+                                <option value="almoco">Almoço</option>
+                                <option value="lanche_tarde">Lanche da Tarde</option>
+                            </select>
+                        </div>
+                    </div>
+                    
+                    <div>
+                        <label class="block text-warm-brown font-semibold mb-2">Confirmar presença?</label>
+                        <div class="flex space-x-4">
+                            <label class="flex items-center bg-green-50 p-3 rounded-lg border border-green-200 cursor-pointer hover:bg-green-100">
+                                <input type="radio" name="presenca" value="sim" class="mr-2" checked>
+                                <span class="text-green-800">✅ Sim, vou participar</span>
+                            </label>
+                            <label class="flex items-center bg-red-50 p-3 rounded-lg border border-red-200 cursor-pointer hover:bg-red-100">
+                                <input type="radio" name="presenca" value="nao" class="mr-2">
+                                <span class="text-red-800">❌ Não vou participar</span>
+                            </label>
+                        </div>
+                    </div>
+                    
+                    <div>
+                        <label class="block text-warm-brown font-semibold mb-2">Observações (opcional)</label>
+                        <textarea class="w-full p-3 border border-bright-yellow rounded-lg focus:outline-none focus:ring-2 focus:ring-bright-yellow" rows="3" placeholder="Alergias, restrições alimentares, etc."></textarea>
+                    </div>
+                    
+                    <button type="submit" class="bg-warm-brown text-cream px-6 py-3 rounded-lg hover:bg-opacity-80 transition duration-300 font-semibold">Confirmar Presença</button>
+                </form>
+                
+                <!-- Recent Confirmations -->
+                <div class="mt-8 bg-gray-50 rounded-lg p-4">
+                    <h4 class="font-bold text-warm-brown mb-4">📋 Suas Confirmações Recentes</h4>
+                    <div class="space-y-2" id="recentConfirmations">
+                        <div class="flex justify-between items-center bg-white p-2 rounded">
+                            <span>03/11/2024 - Lanche da Manhã</span>
+                            <span class="text-green-600 font-semibold">✅ Confirmado</span>
+                        </div>
+                        <div class="flex justify-between items-center bg-white p-2 rounded">
+                            <span>03/11/2024 - Almoço</span>
+                            <span class="text-green-600 font-semibold">✅ Confirmado</span>
+                        </div>
+                        <div class="flex justify-between items-center bg-white p-2 rounded">
+                            <span>03/11/2024 - Lanche da Tarde</span>
+                            <span class="text-red-600 font-semibold">❌ Não compareceu</span>
+                        </div>
+                        <div class="flex justify-between items-center bg-white p-2 rounded">
+                            <span>02/11/2024 - Almoço</span>
+                            <span class="text-green-600 font-semibold">✅ Confirmado</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Relatórios Form -->
+            <div id="relatoriosForm" class="hidden">
+                <h3 class="text-2xl font-bold text-warm-brown mb-6">📊 Relatórios e Estatísticas</h3>
+                
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <!-- Chart Placeholder -->
+                    <div class="bg-gray-50 p-6 rounded-lg">
+                        <h4 class="font-bold text-warm-brown mb-4">📈 Confirmações por Dia</h4>
+                        <div class="h-48 bg-white rounded border flex items-center justify-center">
+                            <div class="text-center text-gray-500">
+                                <div class="text-4xl mb-2">📊</div>
+                                <p>Gráfico de confirmações</p>
+                                <p class="text-sm">(Dados simulados)</p>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Statistics -->
+                    <div class="space-y-4">
+                        <div class="bg-blue-50 border border-blue-200 rounded-lg p-4">
+                            <h5 class="font-bold text-blue-800">📅 Esta Semana</h5>
+                            <p class="text-blue-700">Total de confirmações: <strong>886</strong></p>
+                            <p class="text-blue-700">Taxa de comparecimento: <strong>92%</strong></p>
+                        </div>
+                        
+                        <div class="bg-green-50 border border-green-200 rounded-lg p-4">
+                            <h5 class="font-bold text-green-800">🏆 Melhor Dia</h5>
+                            <p class="text-green-700">Quinta-feira: <strong>203 confirmações</strong></p>
+                            <p class="text-green-700">Prato mais popular: <strong>Carne de panela</strong></p>
+                        </div>
+                        
+                        <div class="bg-yellow-50 border border-yellow-200 rounded-lg p-4">
+                            <h5 class="font-bold text-yellow-800">⚠️ Restrições Alimentares</h5>
+                            <p class="text-yellow-700">Lactose: <strong>12 alunos</strong></p>
+                            <p class="text-yellow-700">Glúten: <strong>8 alunos</strong></p>
+                            <p class="text-yellow-700">Outras: <strong>3 alunos</strong></p>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Export Options -->
+                <div class="mt-6 flex space-x-4">
+                    <button onclick="exportReport('pdf')" class="bg-bright-yellow text-warm-brown px-4 py-2 rounded-lg hover:bg-bright-yellow-dark transition duration-300">📄 Exportar PDF</button>
+                    <button onclick="exportReport('excel')" class="bg-forest-green text-white px-4 py-2 rounded-lg hover:bg-opacity-80 transition duration-300">📊 Exportar Excel</button>
+                </div>
+            </div>
+
+            <!-- Admin Form -->
+            <div id="adminForm" class="hidden">
+                <h3 class="text-2xl font-bold text-warm-brown mb-6">⚙️ Painel de Administração</h3>
+                
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                    <!-- Quick Actions -->
+                    <div class="bg-gray-50 p-4 rounded-lg">
+                        <h4 class="font-bold text-warm-brown mb-4">⚡ Ações Rápidas</h4>
+                        <div class="space-y-2">
+                            <button onclick="showCardapioAdmin()" class="w-full text-left p-2 hover:bg-bright-yellow hover:bg-opacity-20 rounded transition duration-300">📋 Editar Cardápio</button>
+                            <button onclick="showRegister()" class="w-full text-left p-2 hover:bg-bright-yellow hover:bg-opacity-20 rounded transition duration-300">👤 Cadastrar Usuário</button>
+                            <button onclick="showUserManagement()" class="w-full text-left p-2 hover:bg-bright-yellow hover:bg-opacity-20 rounded transition duration-300">👥 Gerenciar Usuários</button>
+                            <button onclick="generateReport()" class="w-full text-left p-2 hover:bg-bright-yellow hover:bg-opacity-20 rounded transition duration-300">📊 Relatório Completo</button>
+                            <button onclick="sendNotification()" class="w-full text-left p-2 hover:bg-bright-yellow hover:bg-opacity-20 rounded transition duration-300">🔔 Enviar Notificação</button>
+                        </div>
+                    </div>
+                    
+                    <!-- User Management -->
+                    <div class="bg-gray-50 p-4 rounded-lg">
+                        <h4 class="font-bold text-warm-brown mb-4">👥 Gestão de Usuários</h4>
+                        <div class="space-y-2">
+                            <button onclick="showUserList('professor')" class="w-full text-left p-2 hover:bg-bright-yellow hover:bg-opacity-20 rounded transition duration-300">👨‍🏫 Professores (45)</button>
+                            <button onclick="showUserList('aluno')" class="w-full text-left p-2 hover:bg-bright-yellow hover:bg-opacity-20 rounded transition duration-300">👨‍🎓 Alunos (1.156)</button>
+                            <button onclick="showUserList('pais')" class="w-full text-left p-2 hover:bg-bright-yellow hover:bg-opacity-20 rounded transition duration-300">👨‍👩‍👧‍👦 Pais/Responsáveis (892)</button>
+                            <button onclick="showUserList('cozinha')" class="w-full text-left p-2 hover:bg-bright-yellow hover:bg-opacity-20 rounded transition duration-300">👨‍🍳 Cozinha (8)</button>
+                            <button onclick="showUserList('funcionario')" class="w-full text-left p-2 hover:bg-bright-yellow hover:bg-opacity-20 rounded transition duration-300">👨‍💼 Funcionários (25)</button>
+                        </div>
+                    </div>
+                    
+                    <!-- System Status -->
+                    <div class="bg-gray-50 p-4 rounded-lg">
+                        <h4 class="font-bold text-warm-brown mb-4">🖥️ Status do Sistema</h4>
+                        <div class="space-y-3">
+                            <div class="flex justify-between items-center">
+                                <span class="text-sm">Sistema</span>
+                                <span class="text-green-600 font-semibold">🟢 Online</span>
+                            </div>
+                            <div class="flex justify-between items-center">
+                                <span class="text-sm">Usuários Ativos</span>
+                                <span class="text-blue-600 font-semibold">👥 47</span>
+                            </div>
+                            <div class="flex justify-between items-center">
+                                <span class="text-sm">Última Atualização</span>
+                                <span class="text-warm-brown font-semibold">🕐 Agora</span>
+                            </div>
+                            <div class="flex justify-between items-center">
+                                <span class="text-sm">Backup</span>
+                                <span class="text-green-600 font-semibold">✅ OK</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Menu Editor Form -->
+            <div id="menuEditorForm" class="hidden">
+                <h3 class="text-2xl font-bold text-warm-brown mb-6">📋 Editor de Cardápio</h3>
+                
+                <!-- Week Selection -->
+                <div class="bg-blue-50 border border-blue-200 rounded-lg p-4 mb-6">
+                    <div class="flex flex-wrap items-center justify-between gap-4">
+                        <div>
+                            <label class="block text-blue-800 font-semibold mb-2">Selecionar Semana</label>
+                            <input type="week" id="weekSelector" value="2024-W45" class="p-2 border border-blue-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500" onchange="loadWeekMenu()">
+                        </div>
+                        <div class="flex space-x-2">
+                            <button onclick="saveAllMenus()" class="bg-forest-green text-white px-4 py-2 rounded-lg hover:bg-opacity-80 transition duration-300">💾 Salvar Alterações</button>
+                            <button onclick="previewMenu()" class="bg-blue-500 text-white px-4 py-2 rounded-lg hover:bg-opacity-80 transition duration-300">👁️ Visualizar</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Menu Editor Grid -->
+                <div class="grid grid-cols-1 lg:grid-cols-5 gap-4 mb-6">
+                    <!-- Monday -->
+                    <div class="bg-white border border-gray-200 rounded-lg p-4">
+                        <h4 class="font-bold text-warm-brown mb-4 text-center">Segunda-feira</h4>
+                        
+                        <div class="space-y-4">
+                            <div class="bg-orange-50 p-3 rounded-lg">
+                                <label class="block text-orange-700 font-semibold mb-2">🌅 Lanche da Manhã</label>
+                                <textarea id="seg_manha" class="w-full p-2 text-sm border border-orange-200 rounded focus:outline-none focus:ring-2 focus:ring-orange-400" rows="2" placeholder="Ex: Pão com margarina e achocolatado">Pão com margarina e achocolatado</textarea>
+                            </div>
+                            
+                            <div class="bg-blue-50 p-3 rounded-lg">
+                                <label class="block text-blue-700 font-semibold mb-2">🍽️ Almoço</label>
+                                <textarea id="seg_almoco" class="w-full p-2 text-sm border border-blue-200 rounded focus:outline-none focus:ring-2 focus:ring-blue-400" rows="3" placeholder="Ex: Arroz, feijão, frango grelhado e salada">Arroz, feijão, frango grelhado e salada</textarea>
+                            </div>
+                            
+                            <div class="bg-purple-50 p-3 rounded-lg">
+                                <label class="block text-purple-700 font-semibold mb-2">🥤 Lanche da Tarde</label>
+                                <textarea id="seg_tarde" class="w-full p-2 text-sm border border-purple-200 rounded focus:outline-none focus:ring-2 focus:ring-purple-400" rows="2" placeholder="Ex: Biscoito e suco de frutas">Biscoito e suco de frutas</textarea>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Tuesday -->
+                    <div class="bg-white border border-gray-200 rounded-lg p-4">
+                        <h4 class="font-bold text-warm-brown mb-4 text-center">Terça-feira</h4>
+                        
+                        <div class="space-y-4">
+                            <div class="bg-orange-50 p-3 rounded-lg">
+                                <label class="block text-orange-700 font-semibold mb-2">🌅 Lanche da Manhã</label>
+                                <textarea id="ter_manha" class="w-full p-2 text-sm border border-orange-200 rounded focus:outline-none focus:ring-2 focus:ring-orange-400" rows="2" placeholder="Ex: Mingau de aveia com banana">Mingau de aveia com banana</textarea>
+                            </div>
+                            
+                            <div class="bg-blue-50 p-3 rounded-lg">
+                                <label class="block text-blue-700 font-semibold mb-2">🍽️ Almoço</label>
+                                <textarea id="ter_almoco" class="w-full p-2 text-sm border border-blue-200 rounded focus:outline-none focus:ring-2 focus:ring-blue-400" rows="3" placeholder="Ex: Macarrão com carne moída e cenoura">Macarrão com carne moída e cenoura</textarea>
+                            </div>
+                            
+                            <div class="bg-purple-50 p-3 rounded-lg">
+                                <label class="block text-purple-700 font-semibold mb-2">🥤 Lanche da Tarde</label>
+                                <textarea id="ter_tarde" class="w-full p-2 text-sm border border-purple-200 rounded focus:outline-none focus:ring-2 focus:ring-purple-400" rows="2" placeholder="Ex: Pão doce e leite">Pão doce e leite</textarea>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Wednesday -->
+                    <div class="bg-white border border-gray-200 rounded-lg p-4">
+                        <h4 class="font-bold text-warm-brown mb-4 text-center">Quarta-feira</h4>
+                        
+                        <div class="space-y-4">
+                            <div class="bg-orange-50 p-3 rounded-lg">
+                                <label class="block text-orange-700 font-semibold mb-2">🌅 Lanche da Manhã</label>
+                                <textarea id="qua_manha" class="w-full p-2 text-sm border border-orange-200 rounded focus:outline-none focus:ring-2 focus:ring-orange-400" rows="2" placeholder="Ex: Tapioca com queijo">Tapioca com queijo</textarea>
+                            </div>
+                            
+                            <div class="bg-blue-50 p-3 rounded-lg">
+                                <label class="block text-blue-700 font-semibold mb-2">🍽️ Almoço</label>
+                                <textarea id="qua_almoco" class="w-full p-2 text-sm border border-blue-200 rounded focus:outline-none focus:ring-2 focus:ring-blue-400" rows="3" placeholder="Ex: Arroz, feijão, peixe e brócolis">Arroz, feijão, peixe e brócolis</textarea>
+                            </div>
+                            
+                            <div class="bg-purple-50 p-3 rounded-lg">
+                                <label class="block text-purple-700 font-semibold mb-2">🥤 Lanche da Tarde</label>
+                                <textarea id="qua_tarde" class="w-full p-2 text-sm border border-purple-200 rounded focus:outline-none focus:ring-2 focus:ring-purple-400" rows="2" placeholder="Ex: Fruta da época e água">Fruta da época e água</textarea>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Thursday -->
+                    <div class="bg-white border border-gray-200 rounded-lg p-4">
+                        <h4 class="font-bold text-warm-brown mb-4 text-center">Quinta-feira</h4>
+                        
+                        <div class="space-y-4">
+                            <div class="bg-orange-50 p-3 rounded-lg">
+                                <label class="block text-orange-700 font-semibold mb-2">🌅 Lanche da Manhã</label>
+                                <textarea id="qui_manha" class="w-full p-2 text-sm border border-orange-200 rounded focus:outline-none focus:ring-2 focus:ring-orange-400" rows="2" placeholder="Ex: Cuscuz com leite">Cuscuz com leite</textarea>
+                            </div>
+                            
+                            <div class="bg-blue-50 p-3 rounded-lg">
+                                <label class="block text-blue-700 font-semibold mb-2">🍽️ Almoço</label>
+                                <textarea id="qui_almoco" class="w-full p-2 text-sm border border-blue-200 rounded focus:outline-none focus:ring-2 focus:ring-blue-400" rows="3" placeholder="Ex: Arroz, feijão, carne de panela e abobrinha">Arroz, feijão, carne de panela e abobrinha</textarea>
+                            </div>
+                            
+                            <div class="bg-purple-50 p-3 rounded-lg">
+                                <label class="block text-purple-700 font-semibold mb-2">🥤 Lanche da Tarde</label>
+                                <textarea id="qui_tarde" class="w-full p-2 text-sm border border-purple-200 rounded focus:outline-none focus:ring-2 focus:ring-purple-400" rows="2" placeholder="Ex: Vitamina de frutas">Vitamina de frutas</textarea>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Friday -->
+                    <div class="bg-white border border-gray-200 rounded-lg p-4">
+                        <h4 class="font-bold text-warm-brown mb-4 text-center">Sexta-feira</h4>
+                        
+                        <div class="space-y-4">
+                            <div class="bg-orange-50 p-3 rounded-lg">
+                                <label class="block text-orange-700 font-semibold mb-2">🌅 Lanche da Manhã</label>
+                                <textarea id="sex_manha" class="w-full p-2 text-sm border border-orange-200 rounded focus:outline-none focus:ring-2 focus:ring-orange-400" rows="2" placeholder="Ex: Bolo de cenoura e achocolatado">Bolo de cenoura e achocolatado</textarea>
+                            </div>
+                            
+                            <div class="bg-blue-50 p-3 rounded-lg">
+                                <label class="block text-blue-700 font-semibold mb-2">🍽️ Almoço</label>
+                                <textarea id="sex_almoco" class="w-full p-2 text-sm border border-blue-200 rounded focus:outline-none focus:ring-2 focus:ring-blue-400" rows="3" placeholder="Ex: Arroz, feijão, frango ensopado e salada">Arroz, feijão, frango ensopado e salada</textarea>
+                            </div>
+                            
+                            <div class="bg-purple-50 p-3 rounded-lg">
+                                <label class="block text-purple-700 font-semibold mb-2">🥤 Lanche da Tarde</label>
+                                <textarea id="sex_tarde" class="w-full p-2 text-sm border border-purple-200 rounded focus:outline-none focus:ring-2 focus:ring-purple-400" rows="2" placeholder="Ex: Pipoca e suco natural">Pipoca e suco natural</textarea>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Nutritional Guidelines -->
+                <div class="bg-green-50 border border-green-200 rounded-lg p-4 mb-6">
+                    <h4 class="font-bold text-green-800 mb-3">🥗 Diretrizes Nutricionais</h4>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm text-green-700">
+                        <div>
+                            <p><strong>✅ Incluir sempre:</strong></p>
+                            <ul class="list-disc list-inside space-y-1 ml-2">
+                                <li>Proteínas (carnes, ovos, leguminosas)</li>
+                                <li>Carboidratos (arroz, pães, massas)</li>
+                                <li>Vegetais e frutas da época</li>
+                                <li>Laticínios ou substitutos</li>
+                            </ul>
+                        </div>
+                        <div>
+                            <p><strong>⚠️ Atenção especial:</strong></p>
+                            <ul class="list-disc list-inside space-y-1 ml-2">
+                                <li>Restrições alimentares cadastradas</li>
+                                <li>Variedade de cores e sabores</li>
+                                <li>Preparações adequadas à faixa etária</li>
+                                <li>Limite de açúcar e sal</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Quick Actions -->
+                <div class="flex flex-wrap gap-3">
+                    <button onclick="copyWeekMenu()" class="bg-blue-500 text-white px-4 py-2 rounded-lg hover:bg-opacity-80 transition duration-300">📋 Copiar Semana</button>
+                    <button onclick="clearWeekMenu()" class="bg-red-500 text-white px-4 py-2 rounded-lg hover:bg-opacity-80 transition duration-300">🗑️ Limpar Tudo</button>
+                    <button onclick="loadTemplate()" class="bg-purple-500 text-white px-4 py-2 rounded-lg hover:bg-opacity-80 transition duration-300">📄 Usar Template</button>
+                    <button onclick="showAdmin()" class="bg-gray-500 text-white px-4 py-2 rounded-lg hover:bg-opacity-80 transition duration-300">← Voltar</button>
+                </div>
+            </div>
+
+            <!-- User Registration Form -->
+            <div id="registerForm" class="hidden">
+                <h3 class="text-2xl font-bold text-warm-brown mb-6">👤 Cadastrar Novo Usuário</h3>
+                
+                <form id="userRegistrationForm" class="space-y-6" onsubmit="registerUser(event)">
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-warm-brown font-semibold mb-2">Nome Completo *</label>
+                            <input type="text" id="regNome" class="w-full p-3 border border-bright-yellow rounded-lg focus:outline-none focus:ring-2 focus:ring-bright-yellow" placeholder="Digite o nome completo" required>
+                        </div>
+                        
+                        <div>
+                            <label class="block text-warm-brown font-semibold mb-2">Login *</label>
+                            <input type="text" id="regLogin" class="w-full p-3 border border-bright-yellow rounded-lg focus:outline-none focus:ring-2 focus:ring-bright-yellow" placeholder="Digite o login" required>
+                        </div>
+                    </div>
+                    
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-warm-brown font-semibold mb-2">Senha *</label>
+                            <input type="password" id="regSenha" class="w-full p-3 border border-bright-yellow rounded-lg focus:outline-none focus:ring-2 focus:ring-bright-yellow" placeholder="Digite a senha" required>
+                        </div>
+                        
+                        <div>
+                            <label class="block text-warm-brown font-semibold mb-2">Tipo de Usuário *</label>
+                            <select id="regTipo" class="w-full p-3 border border-bright-yellow rounded-lg focus:outline-none focus:ring-2 focus:ring-bright-yellow" required>
+                                <option value="">Selecione o tipo</option>
+                                <option value="aluno">👨‍🎓 Aluno</option>
+                                <option value="professor">👨‍🏫 Professor</option>
+                                <option value="pais">👨‍👩‍👧‍👦 Pais/Responsáveis</option>
+                                <option value="cozinha">👨‍🍳 Cozinha</option>
+                                <option value="funcionario">👨‍💼 Funcionário</option>
+                                <option value="admin">⚙️ Administrador</option>
+                            </select>
+                        </div>
+                    </div>
+                    
+                    <!-- Additional fields for students -->
+                    <div id="studentFields" class="hidden grid grid-cols-1 md:grid-cols-3 gap-4">
+                        <div>
+                            <label class="block text-warm-brown font-semibold mb-2">Matrícula</label>
+                            <input type="text" id="regMatricula" class="w-full p-3 border border-bright-yellow rounded-lg focus:outline-none focus:ring-2 focus:ring-bright-yellow" placeholder="Número da matrícula">
+                        </div>
+                        
+                        <div>
+                            <label class="block text-warm-brown font-semibold mb-2">Série</label>
+                            <select id="regSerie" class="w-full p-3 border border-bright-yellow rounded-lg focus:outline-none focus:ring-2 focus:ring-bright-yellow">
+                                <option value="">Selecione a série</option>
+                                <option value="1º ano">1º ano</option>
+                                <option value="2º ano">2º ano</option>
+                                <option value="3º ano">3º ano</option>
+                                <option value="4º ano">4º ano</option>
+                                <option value="5º ano">5º ano</option>
+                                <option value="6º ano">6º ano</option>
+                                <option value="7º ano">7º ano</option>
+                                <option value="8º ano">8º ano</option>
+                                <option value="9º ano">9º ano</option>
+                            </select>
+                        </div>
+                        
+                        <div>
+                            <label class="block text-warm-brown font-semibold mb-2">Turma</label>
+                            <input type="text" id="regTurma" class="w-full p-3 border border-bright-yellow rounded-lg focus:outline-none focus:ring-2 focus:ring-bright-yellow" placeholder="Ex: A, B, C">
+                        </div>
+                    </div>
+                    
+                    <div>
+                        <label class="block text-warm-brown font-semibold mb-2">Restrições Alimentares</label>
+                        <textarea id="regRestricoes" class="w-full p-3 border border-bright-yellow rounded-lg focus:outline-none focus:ring-2 focus:ring-bright-yellow" rows="3" placeholder="Descreva alergias, intolerâncias ou outras restrições alimentares"></textarea>
+                    </div>
+                    
+                    <div class="flex space-x-4">
+                        <button type="submit" class="bg-forest-green text-white px-6 py-3 rounded-lg hover:bg-opacity-80 transition duration-300 font-semibold">✅ Cadastrar Usuário</button>
+                        <button type="button" onclick="showAdmin()" class="bg-gray-500 text-white px-6 py-3 rounded-lg hover:bg-opacity-80 transition duration-300 font-semibold">❌ Cancelar</button>
+                    </div>
+                </form>
+            </div>
+
+            <!-- User Management Form -->
+            <div id="userManagementForm" class="hidden">
+                <h3 class="text-2xl font-bold text-warm-brown mb-6">👥 Gerenciar Usuários</h3>
+                
+                <!-- Search and Filter -->
+                <div class="bg-gray-50 p-4 rounded-lg mb-6">
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                        <div>
+                            <label class="block text-warm-brown font-semibold mb-2">Buscar por nome</label>
+                            <input type="text" id="searchUser" class="w-full p-2 border border-gray-300 rounded-lg" placeholder="Digite o nome..." onkeyup="filterUsers()">
+                        </div>
+                        
+                        <div>
+                            <label class="block text-warm-brown font-semibold mb-2">Filtrar por tipo</label>
+                            <select id="filterType" class="w-full p-2 border border-gray-300 rounded-lg" onchange="filterUsers()">
+                                <option value="">Todos os tipos</option>
+                                <option value="aluno">Alunos</option>
+                                <option value="professor">Professores</option>
+                                <option value="pais">Pais/Responsáveis</option>
+                                <option value="cozinha">Cozinha</option>
+                                <option value="funcionario">Funcionários</option>
+                                <option value="admin">Administradores</option>
+                            </select>
+                        </div>
+                        
+                        <div class="flex items-end">
+                            <button onclick="showRegister()" class="bg-forest-green text-white px-4 py-2 rounded-lg hover:bg-opacity-80 transition duration-300">➕ Novo Usuário</button>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Users Table -->
+                <div class="bg-white rounded-lg shadow overflow-hidden">
+                    <table class="w-full">
+                        <thead class="bg-bright-yellow">
+                            <tr>
+                                <th class="p-3 text-left text-warm-brown font-semibold">Nome</th>
+                                <th class="p-3 text-left text-warm-brown font-semibold">Login</th>
+                                <th class="p-3 text-left text-warm-brown font-semibold">Tipo</th>
+                                <th class="p-3 text-left text-warm-brown font-semibold">Status</th>
+                                <th class="p-3 text-left text-warm-brown font-semibold">Ações</th>
+                            </tr>
+                        </thead>
+                        <tbody id="usersTableBody">
+                            <!-- Users will be populated by JavaScript -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Banco de dados de usuário simplificado (sem simulação MySQL)
+        const users = [
+            { id: 1, login: 'admin', senha: 'admin', nome: 'Maria Administradora', tipo: 'admin', ativo: true },
+            { id: 2, login: 'cozinha', senha: 'cozinha123', nome: 'João Silva - Cozinheiro', tipo: 'cozinha', ativo: true },
+            { id: 3, login: 'aluno', senha: 'aluno123', nome: 'Ana Santos - 1ª Série', tipo: 'aluno', ativo: true },
+            { id: 4, login: 'prof01', senha: 'prof123', nome: 'Carlos Professor - TI', tipo: 'professor', ativo: true },
+            { id: 5, login: 'pais01', senha: 'pais123', nome: 'Roberto e Carla - Pais da Ana', tipo: 'pais', ativo: true }
+        ];
+
+        let currentUser = null;
+        let confirmations = [];
+
+        
+        // Mostrar/Ocultar funções
+        function showLogin() {
+            document.getElementById('loginScreen').classList.remove('hidden');
+            document.getElementById('dashboard').classList.add('hidden');
+        }
+
+        function showDashboard() {
+            document.getElementById('loginScreen').classList.add('hidden');
+            document.getElementById('dashboard').classList.remove('hidden');
+            document.getElementById('userInfo').classList.remove('hidden');
+            document.getElementById('userName').textContent = currentUser.nome;
+            document.getElementById('userType').textContent = getUserTypeLabel(currentUser.tipo);
+            
+            
+            // Mostrar botão de administrador e relatórios apenas para usuários administradores
+            if (currentUser.tipo === 'admin') {
+                document.getElementById('adminBtn').classList.remove('hidden');
+                document.getElementById('relatoriosBtn').classList.remove('hidden');
+                document.getElementById('statsCards').classList.remove('hidden');
+            } else if (currentUser.tipo === 'cozinha') {
+                document.getElementById('adminBtn').classList.add('hidden');
+                document.getElementById('relatoriosBtn').classList.remove('hidden');
+                document.getElementById('statsCards').classList.remove('hidden');
+            } else {
+                document.getElementById('adminBtn').classList.add('hidden');
+                document.getElementById('relatoriosBtn').classList.add('hidden');
+                document.getElementById('statsCards').classList.add('hidden');
+            }
+            
+            setupQuickNavigation();
+            hideAllForms();
+            document.getElementById('welcomeMessage').classList.remove('hidden');
+        }
+
+        function getUserTypeLabel(type) {
+            const labels = {
+                'admin': 'Administrador',
+                'cozinha': 'Profissionais da Cozinha',
+                'aluno': 'alunos',
+                'professor': 'Professores',
+                'pais': 'Pais/Responsáveis',
+                'funcionario': 'Demais Funcionário'
+            };
+            return labels[type] || type;
+        }
+
+        function hideAllForms() {
+            const forms = ['welcomeMessage', 'cardapioForm', 'confirmacaoForm', 'relatoriosForm', 'adminForm', 'registerForm', 'userManagementForm', 'menuEditorForm'];
+            forms.forEach(form => {
+                const element = document.getElementById(form);
+                if (element) element.classList.add('hidden');
+            });
+        }
+
+        function setupQuickNavigation() {
+            const quickNav = document.getElementById('quickNavigation');
+            const navCardapio = document.getElementById('navCardapio');
+            const navConfirmacao = document.getElementById('navConfirmacao');
+            const navRelatorios = document.getElementById('navRelatorios');
+            const navAdmin = document.getElementById('navAdmin');
+
+            
+            // Mostrar navegação para todos os usuários
+            navCardapio.classList.remove('hidden');
+            navConfirmacao.classList.remove('hidden');
+
+            
+            // Mostrar navegação de administração/relatórios com base no tipo de usuário
+            if (currentUser.tipo === 'admin') {
+                navRelatorios.classList.remove('hidden');
+                navAdmin.classList.remove('hidden');
+            } else if (currentUser.tipo === 'cozinha') {
+                navRelatorios.classList.remove('hidden');
+                navAdmin.classList.add('hidden');
+            } else {
+                navRelatorios.classList.add('hidden');
+                navAdmin.classList.add('hidden');
+            }
+        }
+
+        function showWelcome() {
+            hideAllForms();
+            document.getElementById('quickNavigation').classList.add('hidden');
+            document.getElementById('welcomeMessage').classList.remove('hidden');
+        }
+
+        function showCardapio() {
+            hideAllForms();
+            document.getElementById('quickNavigation').classList.remove('hidden');
+            document.getElementById('cardapioForm').classList.remove('hidden');
+            
+            // Role para cima para mostrar a navegação
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function showConfirmacao() {
+            hideAllForms();
+            document.getElementById('quickNavigation').classList.remove('hidden');
+            document.getElementById('confirmacaoForm').classList.remove('hidden');
+            
+            // Role para cima para mostrar a navegação
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function showRelatorios() {
+            if (currentUser.tipo === 'admin' || currentUser.tipo === 'cozinha') {
+                hideAllForms();
+                document.getElementById('quickNavigation').classList.remove('hidden');
+                document.getElementById('relatoriosForm').classList.remove('hidden');
+               
+                // Role para cima para mostrar a navegação
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            } else {
+                showNotification('Acesso restrito a administradores e profissionais da cozinha.', 'error');
+            }
+        }
+
+        function showAdmin() {
+            if (currentUser.tipo === 'admin' || currentUser.tipo === 'cozinha') {
+                hideAllForms();
+                document.getElementById('quickNavigation').classList.remove('hidden');
+                document.getElementById('adminForm').classList.remove('hidden');
+                
+                // Role para cima para mostrar a navegação
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            } else {
+                showNotification('Acesso restrito a administradores e profissionais da cozinha.', 'error');
+            }
+        }
+
+        function showRegister() {
+            hideAllForms();
+            document.getElementById('quickNavigation').classList.remove('hidden');
+            document.getElementById('registerForm').classList.remove('hidden');
+        }
+
+        function showUserManagement() {
+            hideAllForms();
+            document.getElementById('quickNavigation').classList.remove('hidden');
+            document.getElementById('userManagementForm').classList.remove('hidden');
+            loadUsersTable();
+        }
+
+        function logout() {
+            currentUser = null;
+            document.getElementById('userInfo').classList.add('hidden');
+            showLogin();
+        }
+
+        // Manipulador de login
+        document.getElementById('loginForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            const user = document.getElementById('loginUser').value;
+            const password = document.getElementById('loginPassword').value;
+            
+            const foundUser = users.find(u => u.login === user && u.senha === password && u.ativo);
+            
+            if (foundUser) {
+                currentUser = foundUser;
+                showDashboard();
+                showNotification(`Bem-vindo(a), ${currentUser.nome}!`, 'success');
+            } else {
+                showNotification('Usuário ou senha incorretos!', 'error');
+            }
+        });
+
+        
+        // Confirmação de refeição
+        function confirmMeal(event) {
+            event.preventDefault();
+            
+            const formData = new FormData(event.target);
+            const confirmation = {
+                id: confirmations.length + 1,
+                date: formData.get('date') || '2025-09-01',
+                meal: formData.get('meal') || 'almoco',
+                presence: formData.get('presenca'),
+                observations: formData.get('observations') || '',
+                timestamp: new Date().toLocaleString('pt-BR')
+            };
+            
+            confirmations.push(confirmation);
+            
+            
+            // confirmar presença nas refeições
+            const recentDiv = document.getElementById('recentConfirmations');
+            const newConfirmation = document.createElement('div');
+            newConfirmation.className = 'flex justify-between items-center bg-white p-2 rounded';
+            newConfirmation.innerHTML = `
+                <span>${confirmation.date} - ${getMealLabel(confirmation.meal)}</span>
+                <span class="${confirmation.presence === 'sim' ? 'text-green-600' : 'text-red-600'} font-semibold">
+                    ${confirmation.presence === 'sim' ? '✅ Confirmado' : '❌ Não confirmado'}
+                </span>
+            `;
+            recentDiv.insertBefore(newConfirmation, recentDiv.firstChild);
+            
+            showNotification('Confirmação registrada com sucesso!', 'success');
+            event.target.reset();
+        }
+
+        function getMealLabel(meal) {
+            const labels = {
+                'lanche_manha': 'Lanche da Manhã',
+                'almoco': 'Almoço',
+                'lanche_tarde': 'Lanche da Tarde'
+            };
+            return labels[meal] || meal;
+        }
+
+        
+        // Cadastro de usuário
+        function registerUser(event) {
+            event.preventDefault();
+            
+            const nome = document.getElementById('regNome').value;
+            const login = document.getElementById('regLogin').value;
+            const senha = document.getElementById('regSenha').value;
+            const tipo = document.getElementById('regTipo').value;
+            
+            // Verifique se o login já existe
+            const existingUser = users.find(u => u.login === login);
+            if (existingUser) {
+                showNotification('Login já existe! Escolha outro.', 'error');
+                return;
+            }
+
+            
+            // Criar novo usuario
+            const newUser = {
+                id: users.length + 1,
+                login: login,
+                senha: senha,
+                nome: nome,
+                tipo: tipo,
+                ativo: true
+            };
+            
+            users.push(newUser);
+            
+            showNotification(`Usuário ${nome} cadastrado com sucesso!`, 'success');
+
+            
+            // Limpar formulário
+            event.target.reset();
+            document.getElementById('studentFields').classList.add('hidden');
+            
+           
+            // Voltar ao painel de administração
+            setTimeout(() => {
+                showAdmin();
+            }, 1500);
+        }
+
+        
+        // Mostrar/ocultar campos de alunos com base no tipo de usuário
+        document.getElementById('regTipo').addEventListener('change', function() {
+            const studentFields = document.getElementById('studentFields');
+            if (this.value === 'aluno') {
+                studentFields.classList.remove('hidden');
+            } else {
+                studentFields.classList.add('hidden');
+            }
+        });
+
+        
+        // Carregar tabela de usuários
+        function loadUsersTable() {
+            const tbody = document.getElementById('usersTableBody');
+            if (!tbody) return;
+            
+            tbody.innerHTML = users.map(user => `
+                <tr class="border-b hover:bg-gray-50">
+                    <td class="p-3">${user.nome}</td>
+                    <td class="p-3 font-mono text-sm">${user.login}</td>
+                    <td class="p-3">
+                        <span class="px-2 py-1 rounded text-xs font-semibold ${getTypeColor(user.tipo)}">
+                            ${getUserTypeLabel(user.tipo)}
+                        </span>
+                    </td>
+                    <td class="p-3">
+                        <span class="px-2 py-1 rounded text-xs font-semibold ${user.ativo ? 'bg-green-100 text-green-800' : 'bg-red-100 text-red-800'}">
+                            ${user.ativo ? 'Ativo' : 'Inativo'}
+                        </span>
+                    </td>
+                    <td class="p-3">
+                        <div class="flex space-x-2">
+                            <button onclick="editUser(${user.id})" class="text-blue-600 hover:text-blue-800 text-sm">✏️ Editar</button>
+                            <button onclick="deleteUser(${user.id})" class="text-red-600 hover:text-red-800 text-sm">🗑️ Remover</button>
+                        </div>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        function getTypeColor(type) {
+            const colors = {
+                'admin': 'bg-red-100 text-red-800',
+                'cozinha': 'bg-orange-100 text-orange-800',
+                'professor': 'bg-blue-100 text-blue-800',
+                'aluno': 'bg-green-100 text-green-800',
+                'pais': 'bg-pink-100 text-pink-800',
+                'funcionario': 'bg-purple-100 text-purple-800'
+            };
+            return colors[type] || 'bg-gray-100 text-gray-800';
+        }
+
+        // Filtrar usuários
+        function filterUsers() {
+            const searchTerm = document.getElementById('searchUser').value.toLowerCase();
+            const filterType = document.getElementById('filterType').value;
+            
+            let filteredUsers = users;
+            
+            if (searchTerm) {
+                filteredUsers = filteredUsers.filter(user => 
+                    user.nome.toLowerCase().includes(searchTerm) ||
+                    user.login.toLowerCase().includes(searchTerm)
+                );
+            }
+            
+            if (filterType) {
+                filteredUsers = filteredUsers.filter(user => user.tipo === filterType);
+            }
+            
+            const tbody = document.getElementById('usersTableBody');
+            if (!tbody) return;
+            
+            tbody.innerHTML = filteredUsers.map(user => `
+                <tr class="border-b hover:bg-gray-50">
+                    <td class="p-3">${user.nome}</td>
+                    <td class="p-3 font-mono text-sm">${user.login}</td>
+                    <td class="p-3">
+                        <span class="px-2 py-1 rounded text-xs font-semibold ${getTypeColor(user.tipo)}">
+                            ${getUserTypeLabel(user.tipo)}
+                        </span>
+                    </td>
+                    <td class="p-3">
+                        <span class="px-2 py-1 rounded text-xs font-semibold ${user.ativo ? 'bg-green-100 text-green-800' : 'bg-red-100 text-red-800'}">
+                            ${user.ativo ? 'Ativo' : 'Inativo'}
+                        </span>
+                    </td>
+                    <td class="p-3">
+                        <div class="flex space-x-2">
+                            <button onclick="editUser(${user.id})" class="text-blue-600 hover:text-blue-800 text-sm">✏️ Editar</button>
+                            <button onclick="deleteUser(${user.id})" class="text-red-600 hover:text-red-800 text-sm">🗑️ Remover</button>
+                        </div>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        // Editar e excluir funções do usuário
+        function editUser(userId) {
+            const user = users.find(u => u.id === userId);
+            if (!user) return;
+            
+            showNotification(`Função de edição para ${user.nome} em desenvolvimento.`, 'info');
+        }
+
+        function deleteUser(userId) {
+            const user = users.find(u => u.id === userId);
+            if (!user) return;
+            
+            if (user.tipo === 'admin' && currentUser.id === userId) {
+                showNotification('Você não pode remover sua própria conta de administrador!', 'error');
+                return;
+            }
+            
+            if (confirm(`Tem certeza que deseja remover o usuário "${user.nome}"?`)) {
+                const index = users.findIndex(u => u.id === userId);
+                if (index > -1) {
+                    users.splice(index, 1);
+                    showNotification(`Usuário ${user.nome} removido com sucesso!`, 'success');
+                    loadUsersTable();
+                }
+            }
+        }
+
+        // Funções administrativas
+        function showCardapioAdmin() {
+            hideAllForms();
+            document.getElementById('quickNavigation').classList.remove('hidden');
+            document.getElementById('menuEditorForm').classList.remove('hidden');
+            
+            // Role para cima para mostrar a navegação
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+        
+
+        // Funções do editor de menu
+        let weekMenus = {};
+
+        function loadWeekMenu() {
+            const weekSelector = document.getElementById('weekSelector');
+            const selectedWeek = weekSelector.value;
+            
+            // Carregue o menu salvo desta semana ou use os padrões
+            if (weekMenus[selectedWeek]) {
+                const menu = weekMenus[selectedWeek];
+                Object.keys(menu).forEach(key => {
+                    const element = document.getElementById(key);
+                    if (element) element.value = menu[key];
+                });
+            }
+            
+            showNotification(`Cardápio da semana ${selectedWeek} carregado!`, 'info');
+        }
+
+        function saveAllMenus() {
+            const weekSelector = document.getElementById('weekSelector');
+            const selectedWeek = weekSelector.value;
+            
+            const menuData = {};
+            const days = ['seg', 'ter', 'qua', 'qui', 'sex'];
+            const meals = ['manha', 'almoco', 'tarde'];
+            
+            days.forEach(day => {
+                meals.forEach(meal => {
+                    const fieldId = `${day}_${meal}`;
+                    const element = document.getElementById(fieldId);
+                    if (element) {
+                        menuData[fieldId] = element.value;
+                    }
+                });
+            });
+            
+            weekMenus[selectedWeek] = menuData;
+            showNotification('Cardápio salvo com sucesso! 💾', 'success');
+        }
+
+        function previewMenu() {
+            saveAllMenus();
+            showCardapio();
+            showNotification('Visualizando cardápio atualizado!', 'info');
+        }
+
+        function copyWeekMenu() {
+            const weekSelector = document.getElementById('weekSelector');
+            const selectedWeek = weekSelector.value;
+            
+            if (!weekMenus[selectedWeek]) {
+                showNotification('Salve o cardápio atual primeiro!', 'error');
+                return;
+            }
+            
+            const newWeek = prompt('Digite a semana de destino (formato: 2024-W46):');
+            if (newWeek && newWeek.match(/^\d{4}-W\d{2}$/)) {
+                weekMenus[newWeek] = { ...weekMenus[selectedWeek] };
+                showNotification(`Cardápio copiado para a semana ${newWeek}!`, 'success');
+            } else if (newWeek) {
+                showNotification('Formato inválido! Use: YYYY-WNN', 'error');
+            }
+        }
+
+        function clearWeekMenu() {
+            if (confirm('Tem certeza que deseja limpar todo o cardápio desta semana?')) {
+                const days = ['seg', 'ter', 'qua', 'qui', 'sex'];
+                const meals = ['manha', 'almoco', 'tarde'];
+                
+                days.forEach(day => {
+                    meals.forEach(meal => {
+                        const fieldId = `${day}_${meal}`;
+                        const element = document.getElementById(fieldId);
+                        if (element) {
+                            element.value = '';
+                        }
+                    });
+                });
+                
+                showNotification('Cardápio limpo!', 'info');
+            }
+        }
+
+        function loadTemplate() {
+            const templates = {
+                'tradicional': {
+                    'seg_manha': 'Pão com margarina e achocolatado',
+                    'seg_almoco': 'Arroz, feijão, frango grelhado e salada',
+                    'seg_tarde': 'Biscoito e suco de frutas',
+                    'ter_manha': 'Mingau de aveia com banana',
+                    'ter_almoco': 'Macarrão com carne moída e cenoura',
+                    'ter_tarde': 'Pão doce e leite',
+                    'qua_manha': 'Tapioca com queijo',
+                    'qua_almoco': 'Arroz, feijão, peixe e brócolis',
+                    'qua_tarde': 'Fruta da época e água',
+                    'qui_manha': 'Cuscuz com leite',
+                    'qui_almoco': 'Arroz, feijão, carne de panela e abobrinha',
+                    'qui_tarde': 'Vitamina de frutas',
+                    'sex_manha': 'Bolo de cenoura e achocolatado',
+                    'sex_almoco': 'Arroz, feijão, frango ensopado e salada',
+                    'sex_tarde': 'Pipoca e suco natural'
+                }
+            };
+            
+            const template = templates['tradicional'];
+            Object.keys(template).forEach(key => {
+                const element = document.getElementById(key);
+                if (element) element.value = template[key];
+            });
+            
+            showNotification('Template tradicional carregado!', 'success');
+        }
+
+        function showUserList(type) {
+            showUserManagement();
+            document.getElementById('filterType').value = type;
+            filterUsers();
+        }
+
+        function generateReport() {
+            showNotification('Gerando relatório completo...', 'info');
+        }
+
+        function sendNotification() {
+            showNotification('Funcionalidade de notificação em desenvolvimento.', 'info');
+        }
+
+        function exportReport(format) {
+            showNotification(`Exportando relatório em formato ${format.toUpperCase()}...`, 'info');
+        }
+
+        
+        // Sistema de notificação
+        function showNotification(message, type = 'info') {
+            const notification = document.createElement('div');
+            notification.className = `fixed top-4 right-4 p-4 rounded-lg shadow-lg z-50 transition-all duration-300 ${
+                type === 'success' ? 'bg-green-500 text-white' :
+                type === 'error' ? 'bg-red-500 text-white' :
+                'bg-blue-500 text-white'
+            }`;
+            notification.textContent = message;
+            
+            document.body.appendChild(notification);
+            
+            setTimeout(() => {
+                notification.style.opacity = '0';
+                setTimeout(() => notification.remove(), 300);
+            }, 3000);
+        }
+        
+
+        // Inicializar
+        showLogin();
+    </script>
+<script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'980ca5cb466cf616',t:'MTc1ODE1NDUxMy4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
